@@ -53,6 +53,9 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = True
     SECURE_HSTS_SECONDS = 3600
 STATIC_ROOT = BASE_DIR / "staticfiles"
+if os.environ.get("SERVE_FRONTEND") == "true":
+    WHITENOISE_ROOT = BASE_DIR.parent / "frontend" / "dist"
+    WHITENOISE_INDEX_FILE = True
 
 
 

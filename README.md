@@ -70,3 +70,7 @@ For the existing Vercel project use frontend, npm run build and dist. Set VITE_A
 ## Development notes
 
 Days 18–21 added the comparison API, totals and chart. Days 22–24 covered suggestions, validation and approval. Days 25–27 added manual fallback, explanations and guarded exports. Days 28–30 covered regression testing, deployment settings and this demo. The bundled expense samples include blank lines, which prompted a parser regression test. Live hosting and real-provider verification remain separate from local tests.
+
+### Single-service demo
+
+Alternatively use a Python 3.12 service with Node 24 at the repository root. Build with `sh build-demo.sh` and start with `sh backend/start-demo.sh`. WhiteNoise serves the Vite build and requests stay on the same origin. Leave VITE_API_BASE_URL unset. Render provides RENDER_EXTERNAL_HOSTNAME. For other hosts set DJANGO_ALLOWED_HOSTS. Terminate HTTPS at a trusted reverse proxy. Without a persistent DJANGO_SECRET_KEY the demo generates a temporary key at startup and signed state expires on restart.
