@@ -187,3 +187,68 @@ class CsvBoundaryTests(SimpleTestCase):
         for row in ["y,1", "x,Infinity", "x,", "x,1e1000000"]:
             with self.assertRaises(InputError):
                 run_mvp_comparison(old, read_uploaded_csv(csv_upload("new.csv", "c,a\n"+row)), plan)
+
+
+
+class GeminiAdapterTests(SimpleTestCase):
+    def test_sdk_receives_only_schema_and_question(self):
+        import os
+        from .services.ai_planner_v2 import suggest_plan
+        try:
+            from google import genai
+        except ImportError:
+            self.skipTest("Optional Gemini SDK absent")
+        with patch.dict(os.environ, GEMINI_API_KEY="test-only", GEMINI_MODEL="test-model"), patch.object(genai, "Client") as client:
+            generate = client.return_value.__enter__.return_value.models.generate_content
+            generate.return_value.text = '{"operation":"record_diff"}'
+            result = suggest_plan(question="Compare marks", old_columns=["Mark"], new_columns=["Score"])
+            self.assertEqual(result["operation"], "record_diff")
+            args = generate.call_args.kwargs
+            self.assertEqual(args["model"], "test-model")
+            metadata = json.loads(args["contents"])
+            self.assertEqual(metadata["old_columns"], ["Mark"])
+            self.assertEqual(metadata["new_columns"], ["Score"])
+            self.assertEqual(metadata["question"], "Compare marks")
+            self.assertNotIn("test-only", args["contents"])
+            generate.return_value.text = "[]"
+            with self.assertRaises(ValueError):
+                suggest_plan(question="Compare", old_columns=["Mark"], new_columns=["Score"])
+
+    def test_setup_saves_only_after_success_and_never_overwrites(self):
+        import os
+        import tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+        from dotenv import dotenv_values
+        try:
+            import setup_gemini as setup
+        except ImportError:
+            self.skipTest("Optional Gemini SDK absent")
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(setup, "LOCAL_CONFIG", Path(directory) / ".env.gemini"),
+            patch.dict(os.environ, {}, clear=True),
+            patch("sys.stdin.isatty", return_value=True),
+            patch("getpass.getpass", return_value="test-only"),
+            patch("builtins.input", return_value="1"),
+            patch("sys.stdout"),
+            patch.object(setup.genai, "Client") as client,
+        ):
+            models = client.return_value.__enter__.return_value.models
+            models.list.return_value = [SimpleNamespace(
+                name="models/gemini-example", supported_actions=["generateContent"])]
+            models.generate_content.return_value.text = "{}"
+            with self.assertRaises(SystemExit):
+                setup.main()
+            self.assertFalse(setup.LOCAL_CONFIG.exists())
+            models.generate_content.return_value.text = json.dumps(dict(
+                operation="grouped_sum", aggregation="sum",
+                old_category_column="Category", new_category_column="Category",
+                old_value_column="Amount", new_value_column="Amount"))
+            setup.main()
+            config = dotenv_values(setup.LOCAL_CONFIG)
+            self.assertEqual(config["GEMINI_MODEL"], "gemini-example")
+            if os.name == "posix":
+                self.assertEqual(setup.LOCAL_CONFIG.stat().st_mode & 0o777, 0o600)
+            with self.assertRaisesRegex(SystemExit, "Existing configuration"):
+                setup.main()

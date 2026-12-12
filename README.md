@@ -74,3 +74,16 @@ Days 18–21 added the comparison API, totals and chart. Days 22–24 covered su
 ### Single-service demo
 
 Alternatively use a Python 3.12 service with Node 24 at the repository root. Build with `sh build-demo.sh` and start with `sh backend/start-demo.sh`. WhiteNoise serves the Vite build and requests stay on the same origin. Leave VITE_API_BASE_URL unset. Render provides RENDER_EXTERNAL_HOSTNAME. For other hosts set DJANGO_ALLOWED_HOSTS. Terminate HTTPS at a trusted reverse proxy. Without a persistent DJANGO_SECRET_KEY the demo generates a temporary key at startup and signed state expires on restart.
+
+### Personal Gemini setup
+
+Create a key using your own [Google AI Studio account](https://aistudio.google.com/apikey). In an activated local Python environment run
+
+```sh
+cd backend
+python -m pip install -r requirements-ai.txt
+python setup_gemini.py
+python manage.py runserver
+```
+
+Enter the key at the hidden prompt. Choose a text model from your account. The script makes one potentially billable check with fictional column names before saving to the Git-ignored backend/.env.gemini. It refuses to overwrite existing settings. Keep this file private. For hosted deployments set both GEMINI_API_KEY and GEMINI_MODEL in the server secret manager. The single-service build installs the SDK automatically. Protect the suggestion endpoint with authentication and quota controls before enabling a paid key on a public server.

@@ -2,11 +2,20 @@
 
 import json
 import os
+from pathlib import Path
+
+from dotenv import dotenv_values
+
+LOCAL_CONFIG = Path(__file__).resolve().parents[2] / ".env.gemini"
 
 
-def suggest_plan(*, question, old_columns, new_columns):
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
-    model = os.environ.get("GEMINI_MODEL", "").strip()
+def suggest_plan(*, question, old_columns, new_columns, config=None):
+    if config is None:
+        config = os.environ
+    if "GEMINI_API_KEY" not in config and "GEMINI_MODEL" not in config:
+        config = dotenv_values(LOCAL_CONFIG, interpolate=False)
+    key = config.get("GEMINI_API_KEY", "").strip()
+    model = config.get("GEMINI_MODEL", "").strip()
     if not key or not model:
         raise RuntimeError("Gemini is not configured")
 
@@ -32,18 +41,19 @@ def suggest_plan(*, question, old_columns, new_columns):
         "Do not include extra fields, executable code or explanations. "
         "Column mappings are suggestions that a human must confirm.\n"
     )
-    client = genai.Client(
+    with genai.Client(
         api_key=key,
         http_options=types.HttpOptions(timeout=15000),
-    )
-    response = client.models.generate_content(
-        model=model,
-        contents=instructions + json.dumps(metadata, ensure_ascii=False),
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            temperature=0,
-        ),
-    )
+    ) as client:
+        response = client.models.generate_content(
+            model=model,
+            contents=json.dumps(metadata, ensure_ascii=False),
+            config=types.GenerateContentConfig(
+                system_instruction=instructions,
+                response_mime_type="application/json",
+                temperature=0,
+            ),
+        )
     if not response.text or len(response.text) > 15_000:
         raise ValueError("AI returned an empty/oversized suggestion")
     candidate = json.loads(response.text)
