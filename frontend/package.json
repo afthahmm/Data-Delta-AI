@@ -1,0 +1,25 @@
+{
+  "name": "datadelta-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node scripts/test-export.mjs",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "papaparse": "^5.7.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "vite": "^8.4.2"
+  }
+}

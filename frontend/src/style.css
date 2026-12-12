@@ -1,0 +1,124 @@
+body {
+  background: #f6f6ef;
+  color: #223933;
+  font: 15px/1.55 system-ui;
+  overflow-wrap: anywhere;
+}
+main {
+  max-width: 960px;
+  margin: auto;
+  padding: 24px 5vw 70px;
+}
+.brand,
+.intro,
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand {
+  font-weight: 750;
+  font-size: 21px;
+  border-bottom: 1px solid #ccd4ca;
+  padding-bottom: 22px;
+  letter-spacing: -0.7px;
+}
+.brand small {
+  font: 700 11px monospace;
+  letter-spacing: 1px;
+  color: #33665a;
+}
+.intro,
+.picker {
+  justify-content: space-between;
+}
+.intro {
+  margin: 50px 0 28px;
+}
+.plot {
+  width: 21%;
+}
+h1 {
+  font: normal clamp(36px, 5vw, 60px)/1.1 Georgia;
+  letter-spacing: -0.045em;
+  margin: 12px 0;
+}
+.sources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.sources section,
+.matches {
+  background: white;
+  border: 1px solid #ccd4ca;
+  padding: 22px;
+  border-radius: 8px;
+}
+.picker {
+  position: relative;
+  min-height: 62px;
+  font-size: 18px;
+}
+.picker span {
+  font: 600 14px system-ui;
+  color: #205c51;
+  border-bottom: 1px solid;
+  text-align: right;
+  max-width: 65%;
+}
+.picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.picker:focus-within,
+.picker:hover {
+  outline: 2px solid #39796a;
+  outline-offset: 6px;
+}
+.matches p {
+  margin: 4px 0;
+}
+.matches b {
+  display: inline-block;
+  min-width: 90px;
+}
+.controls {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+fieldset,
+.dd-workspace * {
+  min-width: 0;
+}
+[role="alert"] {
+  color: #93341b;
+}
+main button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+@media (max-width: 640px) {
+  .sources {
+    grid-template-columns: 1fr;
+  }
+  .plot {
+    display: none;
+  }
+  .intro {
+    margin: 26px 0;
+  }
+  .sources section {
+    padding: 14px;
+  }
+  .dd-workspace {
+    padding: 14px;
+  }
+  .dd-results {
+    padding: 10px;
+  }
+}
