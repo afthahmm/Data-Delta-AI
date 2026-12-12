@@ -15,3 +15,4 @@ dist/
 
 # Local database
 db.sqlite3
+backend/staticfiles/
